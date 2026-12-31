@@ -357,6 +357,24 @@ exports.handler = async function () {
         "Cache-Control": "public, max-age=60"
       },
 
-      body: JSON.stringify({
+            body: JSON.stringify({
         ok: true,
-        date:
+        date: finalDate.replace(/-/g, ""),
+        updatedAt: new Date().toISOString(),
+        summary: finalSummary
+      })
+    };
+
+  } catch (error) {
+    return {
+      statusCode: 502,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8"
+      },
+      body: JSON.stringify({
+        ok: false,
+        error: error.message
+      })
+    };
+  }
+};
