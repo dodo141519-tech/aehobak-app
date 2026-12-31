@@ -1,73 +1,157 @@
-const TARGET_MARKETS = ["전주", "익산", "군산"];
+const API_KEY = process.env.AT_ORIGIN_API_KEY;
 
-exports.handler = async (event) => {
-  const apiKey = process.env.AT_API_KEY;
+const API_ROOT = "https://apis.data.go.kr/B552845";
 
-  if (!apiKey) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({
-        ok: false,
-        error: "AT_API_KEY is not configured in Netlify environment variables.",
-      }),
-    };
-  }
+const TARGET_CITIES = ["전주", "익산", "군산"];
 
-  const params = event.queryStringParameters || {};
-  const requestedDate = params.date || new Date().toISOString().slice(0, 10).replace(/-/g, "");
+function getKoreaDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
 
-  try {
-    const endpoint = new URL("https://www.kamis.or.kr/service/price/xml.do");
-    endpoint.searchParams.set("action", "dailySalesList");
-    endpoint.searchParams.set("p_cert_key", apiKey);
-    endpoint.searchParams.set("p_itemcategorycode", "200");
-    endpoint.searchParams.set("p_returntype", "json");
-    endpoint.searchParams.set("p_regday", requestedDate);
+  const v = {};
+  parts.forEach(p => v[p.type] = p.value);
 
-    const response = await fetch(endpoint.toString());
-    if (!response.ok) {
-      return {
-        statusCode: response.status,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({
-          ok: false,
-          error: `Upstream API error: ${response.status}`,
-        }),
-      };
+  return `${v.year}-${v.month}-${v.day}`;
+}
+
+function findRows(data, predicate) {
+  const result = [];
+
+  function walk(obj) {
+    if (!obj || typeof obj !== "object") return;
+
+    if (Array.isArray(obj)) {
+      obj.forEach(walk);
+      return;
     }
 
-    const raw = await response.json();
-    const items = Array.isArray(raw?.data?.item) ? raw.data.item : [];
+    if (predicate(obj)) result.push(obj);
 
-    const filtered = items.filter((row) => {
-      const name = String(row?.itemname || "");
-      const market = String(row?.marketname || "");
-      return name.includes("애호박") && TARGET_MARKETS.some((city) => market.includes(city));
+    Object.values(obj).forEach(walk);
+  }
+
+  walk(data);
+  return result;
+}
+
+async function requestAPI(path, params) {
+  const url = new URL(`${API_ROOT}/${path}`);
+
+  url.searchParams.set("serviceKey", API_KEY);
+  url.searchParams.set("returnType", "json");
+
+  Object.entries(params).forEach(([key, value]) => {
+    url.searchParams.set(key, String(value));
+  });
+
+  const response = await fetch(url.toString());
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(
+      `API가 JSON이 아닌 응답을 반환했습니다. HTTP ${response.status}`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(`API HTTP 오류: ${response.status}`);
+  }
+
+  const header = data?.response?.header;
+
+  if (
+    header?.resultCode &&
+    !["00", "0"].includes(String(header.resultCode))
+  ) {
+    throw new Error(
+      `API 오류 ${header.resultCode}: ${header.resultMsg || ""}`
+    );
+  }
+
+  return data;
+}
+
+async function getMarkets() {
+  const data = await requestAPI("katCode/wholesaleMarkets", {
+    pageNo: 1,
+    numOfRows: 100
+  });
+
+  const rows = findRows(data, row =>
+    row.whsl_mrkt_cd != null &&
+    row.whsl_mrkt_nm != null
+  );
+
+  if (!rows.length) {
+    throw new Error("도매시장 코드 조회 결과가 없습니다.");
+  }
+
+  return rows;
+}
+
+async function getTrades(date, marketCode) {
+  const allRows = [];
+
+  for (let page = 1; page <= 10; page++) {
+    const data = await requestAPI("katOrigin/trades", {
+      pageNo: page,
+      numOfRows: 1000,
+      "cond[trd_clcln_ymd::EQ]": date,
+      "cond[whsl_mrkt_cd::EQ]": marketCode
     });
 
-    return {
-      statusCode: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
-      },
-      body: JSON.stringify({
-        ok: true,
-        date: requestedDate,
-        markets: TARGET_MARKETS,
-        count: filtered.length,
-        items: filtered,
-      }),
-    };
-  } catch (err) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({
-        ok: false,
-        error: err instanceof Error ? err.message : "Unexpected function error",
-      }),
-    };
+    const rows = findRows(data, row =>
+      row.whsl_mrkt_cd != null &&
+      row.scsbd_prc != null &&
+      (
+        row.gds_sclsf_nm != null ||
+        row.gds_mclsf_nm != null ||
+        row.corp_gds_item_nm != null
+      )
+    );
+
+    allRows.push(...rows);
+
+    if (rows.length < 1000) break;
   }
-};
+
+  return allRows;
+}
+
+function makeSummary(city, rows) {
+  const filtered = rows.filter(row => {
+    const name = [
+      row.gds_lclsf_nm,
+      row.gds_mclsf_nm,
+      row.gds_sclsf_nm,
+      row.corp_gds_item_nm,
+      row.corp_gds_vrty_nm
+    ].join(" ");
+
+    const unit = String(row.unit_nm || "").toLowerCase();
+
+    return name.includes("애호박") &&
+      (!unit || unit === "kg");
+  });
+
+  const prices = filtered
+    .map(row => Number(row.scsbd_prc))
+    .filter(price => Number.isFinite(price) && price > 0);
+
+  if (!prices.length) {
+    return {
+      city,
+      count: 0,
+      avg: null,
+      max: null,
+      min: null,
+      volume: 0
+    };
