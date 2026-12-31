@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>애호박 4동 농사일지</title>
+<style>
+  :root {
+    --green: #1f7a4c;
+    --green-dark: #155836;
+    --green-soft: #e8f5ee;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+    --text: #1c2420;
+    --muted: #617068;
+    --line: #dfe6e2;
+    --blue: #1d6fe8;
+    --blue-soft: #eaf2fe;
+    --amber: #b4690e;
+    --amber-soft: #fef4e6;
+    --purple: #6b46c1;
+    --purple-soft: #f3efff;
+    --red: #d93025;
+    --red-soft: #fce8e6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: #fff;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+  header p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .btn-light { background: rgba(255,255,255,0.18); color: #fff; }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--line); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid #f5c2c0; font-size: 12px; padding: 6px 9px; }
+  .btn-naver { background: #03c75a; color: #fff; font-size: 12px; padding: 7px 10px; }
+  .btn-market { background: #f8faf9; color: var(--text); border: 1px solid var(--line); font-size: 12px; padding: 8px 10px; }
+  .btn-market-main { background: var(--amber-soft); color: var(--amber); border: 1px solid #f3d6a7; font-size: 12px; padding: 8px 10px; }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tank-banner {
+    background: var(--blue-soft);
+    border: 1px solid #c9defc;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .tank-banner.neighbor { background: #f3f5f7; border-color: #d7dee5; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); display: inline-block; flex-shrink: 0; }
+  .neighbor .dot { background: #7b8794; }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid #c9defc;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .price-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 6px;
+    background: #fafcfb;
+    text-align: center;
+  }
+  .price-city { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .price-val { font-size: 15px; font-weight: 800; margin-top: 3px; color: var(--text); }
+  .price-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .house-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .stage-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--purple-soft);
+    color: var(--purple);
+  }
+  .metric { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; }
+  .metric strong { font-size: 15px; }
+  .status-ok { color: var(--green); font-weight: 700; font-size: 12px; }
+  .weather-temp { font-size: 26px; font-weight: 800; }
+  .timer-display { font-size: 36px; font-weight: 800; letter-spacing: 1px; text-align: center; margin: 8px 0; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #f8faf9;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+  .cal-head { text-align: center; font-size: 11px; color: var(--muted); font-weight: 700; padding: 4px 0; }
+  .cal-day {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    min-height: 62px;
+    padding: 5px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cal-day.selected { border: 2px solid var(--green); background: var(--green-soft); }
+  .cal-tag { font-size: 10px; font-weight: 700; border-radius: 5px; padding: 1px 4px; text-align: center; }
+  .tag-mine { background: var(--blue-soft); color: var(--blue); }
+  .tag-other { background: #eef1f4; color: #5b6670; }
+  .tag-fert { background: var(--amber-soft); color: var(--amber); margin-top: 2px; }
+  .fab {
+    position: fixed;
+    right: 18px;
+    bottom: 76px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--green);
+    color: #fff;
+    font-size: 28px;
+    box-shadow: 0 8px 20px rgba(21,88,54,0.3);
+    cursor: pointer;
+    z-index: 15;
+  }
+  nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    z-index: 20;
+  }
+  nav button {
+    border: 0;
+    background: transparent;
+    padding: 10px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  nav button.active { color: var(--green-dark); background: var(--green-soft); }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 40;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; padding: 16px; max-height: 88vh; overflow: auto; }
+  .log-item { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 13px; }
+  .log-item:last-child { border-bottom: 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🥒 애호박 4동 농사일지</h1>
+    <p>피트모스 재배 · 동당 200평 (총 800평)</p>
+  </div>
+  <button class="btn btn-light" onclick="openTankModal()">⚙ 물탱크 설정</button>
+</header>
+
+<main class="container">
+  <!-- 홈 탭 -->
+  <section id="tab-home">
+    <div id="tankBanner" class="tank-banner">
+      <div class="row-between">
+        <div>
+          <div id="todayLabel" class="muted"></div>
+          <div class="row-between" style="justify-content:flex-start;margin-top:6px;">
+            <span class="dot"></span>
+            <strong id="tankTitle" style="font-size:19px;">오늘은 우리집 관주일</strong>
+          </div>
+          <div id="tankDesc" class="muted" style="margin-top:4px;">물탱크 사용 순번입니다. (내일·모레 옆집)</div>
+          <div class="badge" style="margin-top:8px;">3일 주기 · 나 1일 → 옆집 2일</div>
+        </div>
+        <button class="btn btn-outline" onclick="openTankModal()">기준일<br/>변경</button>
+      </div>
+    </div>
+
+    <!-- 날씨 위젯 -->
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div class="muted">부안군 실시간 날씨 (Open-Meteo)</div>
+          <div class="row-between" style="justify-content:flex-start;gap:10px;margin-top:4px;">
+            <span id="weatherTemp" class="weather-temp">--°</span>
+            <div>
+              <div id="weatherDesc" style="font-weight:700;">불러오는 중...</div>
+              <div id="weatherMeta" class="muted">강수확률 --% · 최저/최고 --°/--°</div>
+            </div>
+          </div>
+        </div>
+        <a class="btn btn-naver" href="https://m.search.naver.com/search.naver?query=%EB%B6%80%EC%95%88%EA%B5%B0+%EB%82%A0%EC%94%A8" target="_blank" rel="noopener noreferrer">네이버 날씨</a>
+      </div>
+    </div>
+
+    <!-- 전북 애호박 경매시세 (전주·익산·군산 자동 연동 + 백업 바로가기) -->
+    <div class="card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong>📈 전북 애호박 경매시세</strong>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="priceDateBadge" class="muted">조회 중...</span>
+          <button class="btn btn-outline" style="padding:5px 8px;font-size:11px;" onclick="loadMarketPrices()">새로고침</button>
+          <a class="btn btn-market-main" style="padding:5px 8px;font-size:11px;" href="https://www.nongnet.or.kr/" target="_blank" rel="noopener noreferrer">농넷</a>
+        </div>
+      </div>
+
+      <div class="grid-3" id="priceGrid">
+        <div class="price-box"><div class="price-city">전주</div><div class="price-val">-</div><div class="price-sub">대기</div></div>
+        <div class="price-box"><div class="price-city">익산</div><div class="price-val">-</div><div class="price-sub">대기</div></div>
+        <div class="price-box"><div class="price-city">군산</div><div class="price-val">-</div><div class="price-sub">대기</div></div>
+      </div>
+
+      <div class="grid-3" style="margin-top:8px;">
+        <a class="btn btn-market" href="https://m.search.naver.com/search.naver?query=%EC%A0%84%EC%A3%BC+%EB%8F%84%EB%A7%A4%EC%8B%9C%EC%9E%A5+%EC%95%A0%ED%98%B8%EB%B0%95+%EC%8B%9C%EC%84%B8" target="_blank" rel="noopener noreferrer">전주 검색</a>
+        <a class="btn btn-market" href="https://m.search.naver.com/search.naver?query=%EC%9D%B5%EC%82%B0+%EB%8F%84%EB%A7%A4%EC%8B%9C%EC%9E%A5+%EC%95%A0%ED%98%B8%EB%B0%95+%EC%8B%9C%EC%84%B8" target="_blank" rel="noopener noreferrer">익산 검색</a>
+        <a class="btn btn-market" href="https://m.search.naver.com/search.naver?query=%EA%B5%B0%EC%82%B0+%EB%8F%84%EB%A7%A4%EC%8B%9C%EC%9E%A5+%EC%95%A0%ED%98%B8%EB%B0%95+%EC%8B%9C%EC%84%B8" target="_blank" rel="noopener noreferrer">군산 검색</a>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="row-between" style="gap:6px;">
+          <input id="marketMemoInput" type="text" placeholder="오늘 시세 메모 (예: 전주 특 25,000 / 익산 상 21,000)" style="padding:8px 10px;font-size:13px;" />
+          <button class="btn btn-primary" style="white-space:nowrap;padding:8px 12px;" onclick="saveMarketMemo()">저장</button>
+        </div>
+        <div id="marketMemoView" class="muted" style="margin-top:5px;"></div>
+      </div>
+    </div>
+
+    <!-- 관주·환기 타이머 -->
+    <div class="card">
+      <div class="row-between">
+        <strong>⏱ 관주·환기 타이머</strong>
+        <span id="timerStatus" class="muted">대기 중</span>
+      </div>
+      <div id="timerDisplay" class="timer-display">05:00</div>
+      <div class="chip-row">
+        <button class="chip active" onclick="setTimerMinutes(5, this)">5분</button>
+        <button class="chip" onclick="setTimerMinutes(10, this)">10분</button>
+        <button class="chip" onclick="setTimerMinutes(15, this)">15분</button>
+        <button class="chip" onclick="setTimerMinutes(20, this)">20분</button>
+        <input id="customMinutes" type="number" min="1" max="240" placeholder="직접(분)" style="width:88px;padding:6px 8px;" onchange="setTimerMinutes(Number(this.value || 5))" />
+      </div>
+      <div class="row-between" style="margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="toggleTimer()" id="timerToggleBtn">시작</button>
+        <button class="btn btn-outline" onclick="resetTimer()">초기화</button>
+      </div>
+    </div>
+
+    <!-- 동별 현황 -->
+    <div class="row-between" style="margin: 6px 2px 8px;">
+      <strong>하우스 동별 최근 현황</strong>
+      <span class="muted">터치하여 빠른 기록</span>
+    </div>
+    <div id="houseGrid" class="grid-2"></div>
+  </section>
+
+  <!-- 기록 탭 -->
+  <section id="tab-record" class="hidden">
+    <div class="card">
+      <div class="row-between">
+        <strong>비료 프리셋 (1~3단계)</strong>
+        <button class="btn btn-outline" onclick="openPresetModal()">프리셋 수정</button>
+      </div>
+      <div id="presetList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <strong>관주·측정 기록 입력</strong>
+      <label>날짜</label>
+      <input type="date" id="recDate" />
+      <label>하우스 동</label>
+      <select id="recHouse">
+        <option value="1동">1동</option>
+        <option value="2동">2동</option>
+        <option value="3동">3동</option>
+        <option value="4동">4동</option>
+      </select>
+      <label>관주 단계 프리셋</label>
+      <div class="chip-row" id="recStageChips"></div>
+      <label>투입 비료/첨가제 내역</label>
+      <input type="text" id="recFert" placeholder="예: 하이파 멀티피드 20-20-20+ME + 풀빅산" />
+      <div class="grid-2">
+        <div>
+          <label>EC (dS/m)</label>
+          <input type="number" step="0.01" id="recEc" value="2.05" />
+        </div>
+        <div>
+          <label>수분 (%)</label>
+          <input type="number" step="0.1" id="recMoisture" value="67.5" />
+        </div>
+      </div>
+      <label>메모</label>
+      <textarea id="recMemo" rows="2" placeholder="환기, 착과 상태 등"></textarea>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="saveRecord()">기록 저장</button>
+    </div>
+  </section>
+
+  <!-- 일정(달력) 탭 -->
+  <section id="tab-calendar" class="hidden">
+    <div class="card">
+      <div class="row-between">
+        <button class="btn btn-outline" onclick="changeMonth(-1)">◀ 이전</button>
+        <strong id="calMonthLabel"></strong>
+        <button class="btn btn-outline" onclick="changeMonth(1)">다음 ▶</button>
+      </div>
+      <div class="cal-grid" id="calHeads"></div>
+      <div class="cal-grid" id="calDays"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <strong id="selectedDateTitle">선택 날짜 기록</strong>
+        <button class="btn btn-primary" onclick="quickAddForSelectedDate()">+ 이 날 관주 기록</button>
+      </div>
+      <div id="selectedDateTank" class="muted" style="margin-top:4px;"></div>
+      <div id="selectedDateLogs" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- 통계 탭 -->
+  <section id="tab-stats" class="hidden">
+    <div class="card">
+      <strong>최근 관주·측정 일지</strong>
+      <div id="statsLogs" style="margin-top:8px;"></div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" onclick="switchTab('record')">+</button>
+
+<nav>
+  <button id="nav-home" class="active" onclick="switchTab('home')">🏠 홈</button>
+  <button id="nav-record" onclick="switchTab('record')">✏️ 기록</button>
+  <button id="nav-calendar" onclick="switchTab('calendar')">📅 일정</button>
+  <button id="nav-stats" onclick="switchTab('stats')">📊 통계</button>
+</nav>
+
+<!-- 물탱크 설정 모달 -->
+<div id="tankModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="row-between">
+      <strong>물탱크 설정</strong>
+      <button class="btn btn-outline" onclick="closeModal('tankModal')">닫기</button>
+    </div>
+    <label>순번 주기</label>
+    <select id="tankCycle">
+      <option value="3">3일 주기 (우리집 1일 → 옆집 2일)</option>
+      <option value="2">격일 (우리집 1일 → 옆집 1일)</option>
+    </select>
+    <label>우리집 관주 기준일</label>
+    <input type="date" id="tankAnchor" />
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="saveTankSettings()">저장</button>
+  </div>
+</div>
+
+<!-- 프리셋 수정 모달 -->
+<div id="presetModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="row-between">
+      <strong>비료 프리셋 수정</strong>
+      <button class="btn btn-outline" onclick="closeModal('presetModal')">닫기</button>
+    </div>
+    <label>1단계</label>
+    <input id="preset1" />
+    <label>2단계</label>
+    <input id="preset2" />
+    <label>3단계</label>
+    <input id="preset3" />
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="savePresets()">저장</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'aehobak_diary_v3';
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const fmtWon = (n) => (typeof n === 'number' && n > 0 ? `${n.toLocaleString('ko-KR')}원` : '-');
+
+const defaultState = {
+  tankCycle: 3,
+  tankAnchor: todayStr(),
+  marketMemo: '',
+  marketMemoDate: '',
+  presets: {
+    1: '하이파 멀티피드 20-20-20+ME + 풀빅산',
+    2: '질산칼슘 + 질산마그네슘 + 311',
+    3: '하이파 케이플러스 + 무레타 16-0-15'
+  },
+  selectedStage: 3,
+  logs: [
+    { id: 1, date: todayStr(), house: '1동', stage: 3, fert: '하이파 케이플러스 + 무레타 16-0-15', ec: 2.05, moisture: 67.5, memo: '초기 세팅' },
+    { id: 2, date: todayStr(), house: '2동', stage: 3, fert: '하이파 케이플러스 + 무레타 16-0-15', ec: 2.05, moisture: 67.5, memo: '초기 세팅' },
+    { id: 3, date: todayStr(), house: '3동', stage: 3, fert: '하이파 케이플러스 + 무레타 16-0-15', ec: 2.05, moisture: 67.5, memo: '초기 세팅' },
+    { id: 4, date: todayStr(), house: '4동', stage: 3, fert: '하이파 케이플러스 + 무레타 16-0-15', ec: 2.05, moisture: 67.5, memo: '초기 세팅' }
+  ]
+};
+
+let state = loadState();
+let calDate = new Date();
+let selectedDate = todayStr();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function diffDays(anchorStr, targetStr) {
+  const a = new Date(anchorStr + 'T00:00:00');
+  const t = new Date(targetStr + 'T00:00:00');
+  return Math.floor((t - a) / 86400000);
+}
+function isMineTankDay(dateStr) {
+  const cycle = Number(state.tankCycle) || 3;
+  const d = diffDays(state.tankAnchor, dateStr);
+  const mod = ((d % cycle) + cycle) % cycle;
+  return mod === 0;
+}
+
+function renderTank() {
+  const now = new Date();
+  const weekdays = ['일','월','화','수','목','금','토'];
+  document.getElementById('todayLabel').textContent =
+    `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${weekdays[now.getDay()]})`;
+  const mine = isMineTankDay(todayStr());
+  const banner = document.getElementById('tankBanner');
+  banner.classList.toggle('neighbor', !mine);
+  document.getElementById('tankTitle').textContent = mine ? '오늘은 우리집 관주일' : '오늘은 옆집 물탱크 사용일';
+  document.getElementById('tankDesc').textContent =
+    Number(state.tankCycle) === 3
+      ? (mine ? '물탱크 사용 순번입니다. (내일·모레 옆집)' : '옆집 순번입니다. 3일 주기 기준으로 확인하세요.')
+      : (mine ? '물탱크 사용 순번입니다. (내일 옆집)' : '옆집 순번입니다. (내일 우리집)');
+}
+
+function renderMarketMemo() {
+  const view = document.getElementById('marketMemoView');
+  if (state.marketMemo) {
+    view.textContent = `최근 저장(${state.marketMemoDate || '-'}): ${state.marketMemo}`;
+  } else {
+    view.textContent = '시세 확인 후 한 줄 메모해 두면 저장됩니다.';
+  }
+}
+function saveMarketMemo() {
+  const input = document.getElementById('marketMemoInput');
+  const val = input.value.trim();
+  if (!val) return;
+  state.marketMemo = val;
+  state.marketMemoDate = todayStr();
+  saveState();
+  input.value = '';
+  renderMarketMemo();
+}
+
+async function loadMarketPrices() {
+  const badge = document.getElementById('priceDateBadge');
+  badge.textContent = '불러오는 중...';
+  try {
+    const res = await fetch('/.netlify/functions/price');
+    const data = await res.json();
+    if (!res.ok || !Array.isArray(data.summary)) throw new Error(data.error || '응답 오류');
+
+    badge.textContent = data.date ? `${data.date.slice(0,4)}.${data.date.slice(4,6)}.${data.date.slice(6,8)}` : '최신';
+    const cities = ['전주', '익산', '군산'];
+    document.getElementById('priceGrid').innerHTML = cities.map((city) => {
+      const item = data.summary.find((s) => s.city === city) || { count: 0, avg: null, max: null };
+      return `
+        <div class="price-box">
+          <div class="price-city">${city}</div>
+          <div class="price-val">${fmtWon(item.avg)}</div>
+          <div class="price-sub">최고 ${fmtWon(item.max)} · ${item.count}건</div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    badge.textContent = '연동 대기';
+    document.getElementById('priceGrid').innerHTML = ['전주','익산','군산'].map((city) => `
+      <div class="price-box">
+        <div class="price-city">${city}</div>
+        <div class="price-val">-</div>
+        <div class="price-sub">API 확인 필요</div>
+      </div>`).join('');
+  }
+}
+
+function renderHouses() {
+  const houses = ['1동','2동','3동','4동'];
+  const grid = document.getElementById('houseGrid');
+  grid.innerHTML = houses.map(h => {
+    const latest = state.logs.find(l => l.house === h) || { stage: 3, ec: 2.05, moisture: 67.5, date: todayStr().slice(5) };
+    const shortDate = (latest.date || '').slice(5);
+    return `
+      <button class="house-card" onclick="quickRecordHouse('${h}')">
+        <div class="row-between">
+          <strong style="font-size:17px;">${h}</strong>
+          <span class="stage-pill">${latest.stage}단계</span>
+        </div>
+        <div class="metric"><span class="muted">최근 EC</span><strong>${latest.ec} dS/m</strong></div>
+        <div class="metric"><span class="muted">수분</span><strong style="color:var(--blue);">${latest.moisture}%</strong></div>
+        <div class="row-between" style="margin-top:10px;">
+          <span class="status-ok">적정</span>
+          <span class="muted">${shortDate}</span>
+        </div>
+      </button>`;
+  }).join('');
+}
+
+function quickRecordHouse(house) {
+  switchTab('record');
+  document.getElementById('recHouse').value = house;
+  document.getElementById('recDate').value = selectedDate || todayStr();
+}
+
+function renderPresets() {
+  document.getElementById('presetList').innerHTML = [1,2,3].map(s =>
+    `<div class="log-item"><strong>${s}단계:</strong> ${state.presets[s]}</div>`
+  ).join('');
+  document.getElementById('recStageChips').innerHTML = [1,2,3].map(s =>
+    `<button type="button" class="chip ${state.selectedStage === s ? 'active' : ''}" onclick="selectStage(${s})">${s}단계</button>`
+  ).join('');
+  document.getElementById('recFert').value = state.presets[state.selectedStage] || '';
+}
+function selectStage(s) {
+  state.selectedStage = s;
+  saveState();
+  renderPresets();
+}
+
+function saveRecord() {
+  const rec = {
+    id: Date.now(),
+    date: document.getElementById('recDate').value || todayStr(),
+    house: document.getElementById('recHouse').value,
+    stage: state.selectedStage,
+    fert: document.getElementById('recFert').value.trim() || state.presets[state.selectedStage],
+    ec: Number(document.getElementById('recEc').value || 0),
+    moisture: Number(document.getElementById('recMoisture').value || 0),
+    memo: document.getElementById('recMemo').value.trim()
+  };
+  state.logs.unshift(rec);
+  saveState();
+  selectedDate = rec.date;
+  renderAll();
+  switchTab('calendar');
+}
+
+function deleteRecord(id) {
+  if (!confirm('이 관주 기록을 삭제할까요?')) return;
+  state.logs = state.logs.filter(l => l.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderCalendar() {
+  const y = calDate.getFullYear();
+  const m = calDate.getMonth();
+  document.getElementById('calMonthLabel').textContent = `${y}년 ${m+1}월`;
+  document.getElementById('calHeads').innerHTML = ['일','월','화','수','목','금','토'].map(d => `<div class="cal-head">${d}</div>`).join('');
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const lastDate = new Date(y, m+1, 0).getDate();
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+  for (let day = 1; day <= lastDate; day++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const mine = isMineTankDay(ds);
+    const dayLogs = state.logs.filter(l => l.date === ds);
+    html += `
+      <div class="cal-day ${ds === selectedDate ? 'selected' : ''}" onclick="selectCalendarDate('${ds}')">
+        <div style="font-size:12px;font-weight:700;">${day}</div>
+        <div>
+          <div class="cal-tag ${mine ? 'tag-mine' : 'tag-other'}">${mine ? '우리집' : '옆집'}</div>
+          ${dayLogs.length ? `<div class="cal-tag tag-fert">관주 ${dayLogs.length}건</div>` : ''}
+        </div>
+      </div>`;
+  }
+  document.getElementById('calDays').innerHTML = html;
+  renderSelectedDateLogs();
+}
+
+function changeMonth(delta) {
+  calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+  renderCalendar();
+}
+function selectCalendarDate(ds) {
+  selectedDate = ds;
+  renderCalendar();
+}
+function quickAddForSelectedDate() {
+  switchTab('record');
+  document.getElementById('recDate').value = selectedDate;
+}
+function renderSelectedDateLogs() {
+  const mine = isMineTankDay(selectedDate);
+  document.getElementById('selectedDateTitle').textContent = `${selectedDate} 기록`;
+  document.getElementById('selectedDateTank').textContent = `물탱크 순번: ${mine ? '우리집 관주일' : '옆집 사용일'}`;
+  const logs = state.logs.filter(l => l.date === selectedDate);
+  document.getElementById('selectedDateLogs').innerHTML = logs.length
+    ? logs.map(l => `
+      <div class="log-item">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <strong>${l.house} · ${l.stage}단계</strong> — ${l.fert}<br/>
+            <span class="muted">EC ${l.ec} · 수분 ${l.moisture}% ${l.memo ? '· ' + l.memo : ''}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteRecord(${l.id})">삭제</button>
+        </div>
+      </div>`).join('')
+    : '<div class="muted" style="padding:8px 0;">이 날짜에 저장된 관주 기록이 없습니다.</div>';
+}
+
+function renderStats() {
+  document.getElementById('statsLogs').innerHTML = state.logs.length
+    ? state.logs.slice(0, 30).map(l => `
+      <div class="log-item">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <strong>${l.date} · ${l.house} (${l.stage}단계)</strong><br/>
+            ${l.fert}<br/>
+            <span class="muted">EC ${l.ec} dS/m · 수분 ${l.moisture}% ${l.memo ? '· ' + l.memo : ''}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteRecord(${l.id})">삭제</button>
+        </div>
+      </div>`).join('')
+    : '<div class="muted" style="padding:8px 0;">저장된 관주·측정 기록이 없습니다.</div>';
+}
+
+function openTankModal() {
+  document.getElementById('tankCycle').value = String(state.tankCycle || 3);
+  document.getElementById('tankAnchor').value = state.tankAnchor || todayStr();
+  document.getElementById('tankModal').classList.add('open');
+}
+function saveTankSettings() {
+  state.tankCycle = Number(document.getElementById('tankCycle').value);
+  state.tankAnchor = document.getElementById('tankAnchor').value || todayStr();
+  saveState();
+  closeModal('tankModal');
+  renderAll();
+}
+
+function openPresetModal() {
+  document.getElementById('preset1').value = state.presets[1];
+  document.getElementById('preset2').value = state.presets[2];
+  document.getElementById('preset3').value = state.presets[3];
+  document.getElementById('presetModal').classList.add('open');
+}
+function savePresets() {
+  state.presets[1] = document.getElementById('preset1').value.trim();
+  state.presets[2] = document.getElementById('preset2').value.trim();
+  state.presets[3] = document.getElementById('preset3').value.trim();
+  saveState();
+  closeModal('presetModal');
+  renderPresets();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function switchTab(tab) {
+  ['home','record','calendar','stats'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'record' && !document.getElementById('recDate').value) {
+    document.getElementById('recDate').value = selectedDate || todayStr();
+  }
+}
+
+/* 타이머 */
+let timerSeconds = 5 * 60;
+let timerInterval = null;
+function setTimerMinutes(mins, btn) {
+  pauseTimer();
+  timerSeconds = Math.max(1, mins) * 60;
+  if (btn) {
+    document.querySelectorAll('#tab-home .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  updateTimerDisplay();
+  document.getElementById('timerStatus').textContent = '대기 중';
+}
+function toggleTimer() {
+  if (timerInterval) {
+    pauseTimer();
+    document.getElementById('timerStatus').textContent = '일시정지';
+  } else {
+    document.getElementById('timerToggleBtn').textContent = '일시정지';
+    document.getElementById('timerStatus').textContent = '진행 중';
+    timerInterval = setInterval(() => {
+      timerSeconds -= 1;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        pauseTimer();
+        document.getElementById('timerStatus').textContent = '완료!';
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          osc.frequency.value = 880;
+          osc.connect(ctx.destination);
+          osc.start();
+          setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+        } catch {}
+      }
+    }, 1000);
+  }
+}
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById('timerToggleBtn').textContent = '시작';
+}
+function resetTimer() {
+  pauseTimer();
+  const activeChip = document.querySelector('#tab-home .chip.active');
+  const mins = activeChip ? parseInt(activeChip.textContent, 10) : 5;
+  timerSeconds = (mins || 5) * 60;
+  updateTimerDisplay();
+  document.getElementById('timerStatus').textContent = '대기 중';
+}
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+/* 부안군 날씨 (Open-Meteo) */
+async function loadWeather() {
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=35.73&longitude=126.73&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul';
+    const res = await fetch(url);
+    const data = await res.json();
+    const temp = Math.round(data.current.temperature_2m);
+    const code = data.current.weather_code;
+    const pop = data.daily.precipitation_probability_max?.[0] ?? '--';
+    const minT = Math.round(data.daily.temperature_2m_min?.[0]);
+    const maxT = Math.round(data.daily.temperature_2m_max?.[0]);
+    const descMap = {
+      0: '맑음', 1: '대체로 맑음', 2: '구름 조금', 3: '흐림',
+      45: '안개', 51: '이슬비', 61: '비', 63: '비', 71: '눈', 80: '소나기', 95: '뇌우'
+    };
+    document.getElementById('weatherTemp').textContent = `${temp}°`;
+    document.getElementById('weatherDesc').textContent = descMap[code] || `날씨코드 ${code}`;
+    document.getElementById('weatherMeta').textContent = `강수확률 ${pop}% · 최저/최고 ${minT}°/${maxT}°`;
+  } catch {
+    document.getElementById('weatherDesc').textContent = '날씨 불러오기 실패';
+  }
+}
+
+function renderAll() {
+  renderTank();
+  renderMarketMemo();
+  renderHouses();
+  renderPresets();
+  renderCalendar();
+  renderStats();
+}
+
+renderAll();
+updateTimerDisplay();
+loadWeather();
+loadMarketPrices();
+</script>
+</body>
+</html>
